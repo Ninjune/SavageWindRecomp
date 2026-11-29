@@ -934,6 +934,24 @@ test-glide-add: $(B)/test_glide_add
 
 .PHONY: test-glide-add
 
+# The four climb-step sites call one helper (runtime/hle/framepace.c): compile its exact source with the synthetic
+# fixtures of tests/test_climb_speed.c. Run once per option state: the helper caches the option on first call.
+$(B)/climb_speed_helper.c: runtime/hle/framepace.c
+	@mkdir -p $(dir $@)
+	@{ printf '#include <stdlib.h>\nint env_int(const char *, int);\nfloat g_frame_ratio;\n'; \
+	   sed -n '/^float rt_climb_step(/,/^}/p' $<; } > $@
+
+$(B)/test_climb_speed: tests/test_climb_speed.c $(B)/climb_speed_helper.c
+	@mkdir -p $(dir $@)
+	$(CC) -O2 -ffp-contract=off -Wall -Wextra -Werror -o $@ $^ -lm
+
+test-climb-speed: $(B)/test_climb_speed
+	env -u SAVAGEWIND_CLIMB_SPEED $(B)/test_climb_speed
+	env SAVAGEWIND_CLIMB_SPEED=0 $(B)/test_climb_speed
+	env SAVAGEWIND_CLIMB_SPEED=1 $(B)/test_climb_speed
+
+.PHONY: test-climb-speed
+
 $(B)/test_audio_mix: tests/test_audio_mix.c runtime/audio_mix.h runtime/settings.h
 	@mkdir -p $(B)
 	$(CC) -O1 -Wall -Wextra -Werror -o $@ $< -lm

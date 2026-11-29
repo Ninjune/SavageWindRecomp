@@ -447,6 +447,18 @@ float rt_glide_overspeed_add(float v, float dec) {
     return v + dec * g_frame_ratio;
 }
 
+// The climb-velocity function's per-update convergence step: the guest multiplies the per-frame position error by
+// the 0.15f step once per update with no time step (1.9.0 0x70011d7a74 and its mirrors). Above 30 fps that branch
+// advances faster than the raw-stick branches, so the chosen direction changes the effective climb speed. Scaling the
+// step by the frame's length makes all four directions agree; SAVAGEWIND_CLIMB_SPEED=0 restores the guest's product.
+// At 30 fps (ratio 1) both are the guest's product, bit for bit. Pure arithmetic, so nothing to reset per boot.
+float rt_climb_step(float v, float step) {
+    static int on = -1;
+    if (on < 0) on = env_int("SAVAGEWIND_CLIMB_SPEED", 1) != 0;
+    if (!on) return v * step;
+    return v * step * g_frame_ratio;
+}
+
 // The physics step's solver microsteps (tools/patches.py _solver_steps, #161, #425): the game asks for delta frame x 6,
 // rounded (1.9.0 0x700156f930): 6 at 30 fps, 3 at 60, 2 at ~90, 1 or 2 at 120 (its delta frame wobbles around 0.25),
 // 1 from ~150. Holding a cucco over his head, Link's jump (0.61-0.63 m at 30 fps) depends on that count: 2 gave 0.13-0.20,

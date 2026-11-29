@@ -29,6 +29,7 @@ const LfInfo LF_TABLE[] = {
     {"SAVAGEWIND_CHUNK_PASSES", LF_KIND_NUMBER, LF_GROUP_OTHER, "", ""},
     {"SAVAGEWIND_CJK_FONT", LF_KIND_TEXT, LF_GROUP_OTHER, "", ""},
     {"SAVAGEWIND_CJK_SCALE", LF_KIND_TEXT, LF_GROUP_OTHER, "", ""},
+    {"SAVAGEWIND_CLIMB_SPEED", LF_KIND_NUMBER, LF_GROUP_OTHER, "", ""},
     {"SAVAGEWIND_CLI_OUT_FD", LF_KIND_TEXT, LF_GROUP_INTERNAL, "", "Set by savagewind <command>: where its own output goes after a restart."},
     {"SAVAGEWIND_CLOCK_PROBE", LF_KIND_NUMBER, LF_GROUP_DEV, "", ""},
     {"SAVAGEWIND_CMD_STATS", LF_KIND_SWITCH, LF_GROUP_DEV, "", ""},
@@ -610,4 +611,4 @@ const LfInfo LF_TABLE[] = {
     {"SAVAGEWIND_XLATE_VERIFY", LF_KIND_TEXT, LF_GROUP_DEV, "", ""},
     {"SAVAGEWIND_YAZ0", LF_KIND_NUMBER, LF_GROUP_OTHER, "", ""},
 };
-const int LF_TABLE_N = 606;
+const int LF_TABLE_N = 607;
