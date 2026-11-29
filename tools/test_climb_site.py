@@ -14,16 +14,18 @@ import game_sites as gs
 import patches
 
 BASE = 0x70011d7000  # a made-up module base; all four sites fit in its 0x1000-byte .text
+# (name, address, word, disassembly, (fp destination register, fp step register), masked pattern words)
+# c->v[N] is the FP register file indexed by register number, so the patch must touch the fmul's own operands.
 SITES = (
-    ('climb_step_z', 0x70011d7a74, 0x1e250863, 'fmul s3, s3, s5',
+    ('climb_step_z', 0x70011d7a74, 0x1e250863, 'fmul s3, s3, s5', (3, 5),
      ('1e250863', '1e250884', '1e211c61', '1e221c82', '14000000/fc000000',
       'bd414101', '1e243821', 'bd414902')),
-    ('climb_step_x', 0x70011d7a78, 0x1e250884, 'fmul s4, s4, s5',
+    ('climb_step_x', 0x70011d7a78, 0x1e250884, 'fmul s4, s4, s5', (4, 5),
      ('1e250884', '1e211c61', '1e221c82', '14000000/fc000000', 'bd414101',
       '1e243821', 'bd414902', '1e263842')),
-    ('climb_step_z2', 0x70011d7aa8, 0x1e230821, 'fmul s1, s1, s3',
+    ('climb_step_z2', 0x70011d7aa8, 0x1e230821, 'fmul s1, s1, s3', (1, 3),
      ('1e230821', '1e230842', '4ea41c9f', '4ea61cca', '14000000/fc000000')),
-    ('climb_step_x2', 0x70011d7aac, 0x1e230842, 'fmul s2, s2, s3',
+    ('climb_step_x2', 0x70011d7aac, 0x1e230842, 'fmul s2, s2, s3', (2, 3),
      ('1e230842', '4ea41c9f', '4ea61cca', '14000000/fc000000')),
 )
 checks = 0
@@ -37,7 +39,7 @@ def check(cond, what):
 
 
 image = bytearray(0x1000)  # NOPs, except for the four exact patterns
-for _, start, _, _, words in SITES:
+for _, start, _, _, _, words in SITES:
     struct.pack_into(f'<{len(words)}I', image, start - BASE,
                      *(int(t.partition('/')[0], 16) for t in words))
 nso = SimpleNamespace(image=bytes(image), text=(0, 0x1000))
@@ -52,7 +54,7 @@ def patched(name, target, word):
     return patches.PATCHES[name](gen, target)
 
 
-for name, target, word, insn, words in SITES:
+for name, target, word, insn, regs, words in SITES:
     site = next(s for s in gs.SITES if s.name == name)
     check(site.kind == 'code', f'{name}: code site')
     check(site.pattern == ' '.join(words), f'{name}: registered pattern')
@@ -65,12 +67,13 @@ for name, target, word, insn, words in SITES:
     code = patched(name, target, word)
     check('extern float rt_climb_step(float, float);' in code, f'{name}: helper declaration')
     check(code.count('rt_climb_step') == 2, f'{name}: only the rt_climb_step declaration and call')
-    check('(uint32_t)c->v[0]' in code and '(uint32_t)c->v[1]' in code and 'c->v[0] = v.u' in code,
-          f'{name}: v0 in, v1 in, result in v0')
+    vreg, sreg = regs
+    check(f'(uint32_t)c->v[{vreg}]' in code and f'(uint32_t)c->v[{sreg}]' in code and f'c->v[{vreg}] = v.u' in code,
+          f'{name}: v{vreg} in, v{sreg} in, result in v{vreg}')
     check('c->sp' not in code and 'c->x[' not in code, f'{name}: no integer register or stack change')
     check(f'/* {target:#x}: {insn}' in code, f'{name}: replaced word is documented')
 
-    other = next(w for _, _, w, _, _ in SITES if w != word)
+    other = next(w for _, _, w, _, _, _ in SITES if w != word)
     for bad in (word ^ 1, 0xd503201f, other):  # one bit off / nop / another site's word
         try:
             patched(name, target, bad)
