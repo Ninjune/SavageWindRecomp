@@ -191,6 +191,14 @@ SITES = [
     # the distinguishing fcmp word four words earlier is part of the pattern. `at` 4 is the fadd.
     Site('glide_overspeed_add_181c', 'code', '1e2e2000 540000a5 f9403668 bd400101 1e212800', 4),
     Site('glide_overspeed_add_1824', 'code', '1e2d2000 540000a5 f9403668 bd400101 1e212800', 4),
+    # Wall-climb convergence steps (tools/patches.py _climb_step): the `x30 x0.15` per-update step on the two
+    # mutually exclusive direction branches, once for the z and once for the x component. The z/x pair at +0xa74
+    # and the one at +0xaa8 each end in a branch to the same merge, so no path takes both. `at = 0`: each site's
+    # own fmul starts its pattern; the branch word that follows masks its offset so later builds can move it.
+    Site('climb_step_z', 'code', '1e250863 1e250884 1e211c61 1e221c82 14000000/fc000000 bd414101 1e243821 bd414902', 0),
+    Site('climb_step_x', 'code', '1e250884 1e211c61 1e221c82 14000000/fc000000 bd414101 1e243821 bd414902 1e263842', 0),
+    Site('climb_step_z2', 'code', '1e230821 1e230842 4ea41c9f 4ea61cca 14000000/fc000000', 0),
+    Site('climb_step_x2', 'code', '1e230842 4ea41c9f 4ea61cca 14000000/fc000000', 0),
     # Experimental shield-surf takeoff grace (#305): contact update, boost removal and launch request.
     Site('surf_contact', 'code', '3941d2a8 36080008/fff8001f bd4066a0 1e202008 5400000d/ff00001f bd403261 1e202028 5400000d/ff00001f', 0),
     Site('surf_boost_remove', 'code', '1e203820 2f00e401 aa1403e1 1e216800 bd003260 0f016680 f94006a0 94000000/fc000000', 0),
@@ -872,6 +880,10 @@ KNOWN = {
         'glide_overspeed_dec_1824': 0x7000c867b4,
         'glide_overspeed_add_181c': 0x7000c86718,
         'glide_overspeed_add_1824': 0x7000c867dc,
+        'climb_step_z': 0x70011d7a74,
+        'climb_step_x': 0x70011d7a78,
+        'climb_step_z2': 0x70011d7aa8,
+        'climb_step_x2': 0x70011d7aac,
         'surf_contact': 0x70011e9e74,
         'surf_boost_remove': 0x70011e9e94,
         'surf_jump_request': 0x70011ea3d4,

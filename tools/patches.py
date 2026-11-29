@@ -558,6 +558,22 @@ def _glide_overspeed_add(gen, a):
             f'  /* {a:#x}: fadd s0, s0, s1 (glide OverSpeedDec) */')
 
 
+# Wall-climb convergence steps (runtime/hle/framepace.c rt_climb_step). Each of the four fmul instructions applies
+# the `x30 x0.15` target-convergence step once per guest update, with no time step: above 30 fps climb speed depends
+# on which direction's branch was taken. The +0xa74/+0xa78 and +0xaa8/+0xaac pairs are mutually exclusive direction
+# branches (both end in a branch to the 0x70011d7888 merge), so scaling each pair once cannot stack on one path.
+# Only the asserted fmul is replaced: its destination/source register is c->v[0], its step register c->v[1]; no
+# integer register or the stack changes.
+def _climb_step(word, insn):
+    def patch(gen, a):
+        assert _word(gen, a) == word, hex(_word(gen, a))
+        return ('{ extern float rt_climb_step(float, float); '
+                'union { uint32_t u; float f; } v = { .u = (uint32_t)c->v[0] }, s = { .u = (uint32_t)c->v[1] }; '
+                'v.f = rt_climb_step(v.f, s.f); c->v[0] = v.u; }'
+                f'  /* {a:#x}: {insn} (climb convergence step) */')
+    return patch
+
+
 # Experimental shield-surf takeoff grace (#305), runtime/hle/framepace.c. Preserve the original FP subtraction
 # through rt_fsub_s (runtime/cpu.h: fp_op_s on x86-64, a native FSUB on AArch64) when the grace is inactive,
 # including the game's FP exception/rounding behavior.
@@ -1641,6 +1657,10 @@ PATCHES = {
     'glide_overspeed_dec_1824': _glide_overspeed_dec,
     'glide_overspeed_add_181c': _glide_overspeed_add,
     'glide_overspeed_add_1824': _glide_overspeed_add,
+    'climb_step_z': _climb_step(0x1e250863, 'fmul s3, s3, s5'),
+    'climb_step_x': _climb_step(0x1e250884, 'fmul s4, s4, s5'),
+    'climb_step_z2': _climb_step(0x1e230821, 'fmul s1, s1, s3'),
+    'climb_step_x2': _climb_step(0x1e230842, 'fmul s2, s2, s3'),
     'surf_contact': _surf_contact,
     'surf_boost_remove': _surf_boost_remove,
     'surf_jump_request': _surf_jump_request,
