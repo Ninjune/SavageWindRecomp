@@ -482,6 +482,7 @@ const LfInfo LF_TABLE[] = {
     {"SAVAGEWIND_TWO_BUTTON_ROWS", LF_KIND_TEXT, LF_GROUP_OTHER, "", ""},
     {"SAVAGEWIND_UI_FONT", LF_KIND_TEXT, LF_GROUP_OTHER, "", ""},
     {"SAVAGEWIND_UNIT_HEAP_SCALE", LF_KIND_NUMBER, LF_GROUP_OTHER, "", ""},
+    {"SAVAGEWIND_UPDATE_CHANNEL", LF_KIND_TEXT, LF_GROUP_INTERNAL, "", "Set by Savage Wind for SW Update: the channel chosen in General > Updates."},
     {"SAVAGEWIND_UPSCALE_ANY", LF_KIND_NUMBER, LF_GROUP_OTHER, "", ""},
     {"SAVAGEWIND_UPSCALE_AT", LF_KIND_TEXT, LF_GROUP_DEV, "", ""},
     {"SAVAGEWIND_VIBRATION", LF_KIND_TEXT, LF_GROUP_OTHER, "", ""},
@@ -613,4 +614,8 @@ const LfInfo LF_TABLE[] = {
     {"SAVAGEWIND_XLATE_VERIFY", LF_KIND_TEXT, LF_GROUP_DEV, "", ""},
     {"SAVAGEWIND_YAZ0", LF_KIND_NUMBER, LF_GROUP_OTHER, "", ""},
 };
+<<<<<<< HEAD
 const int LF_TABLE_N = 609;
+=======
+const int LF_TABLE_N = 609;
+>>>>>>> daa08dd (Launch options: SAVAGEWIND_UPDATE_CHANNEL is Savage Wind's own (internal))
