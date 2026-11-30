@@ -614,12 +614,4 @@ const LfInfo LF_TABLE[] = {
     {"SAVAGEWIND_XLATE_VERIFY", LF_KIND_TEXT, LF_GROUP_DEV, "", ""},
     {"SAVAGEWIND_YAZ0", LF_KIND_NUMBER, LF_GROUP_OTHER, "", ""},
 };
-<<<<<<< HEAD
-<<<<<<< HEAD
-const int LF_TABLE_N = 609;
-=======
-const int LF_TABLE_N = 609;
->>>>>>> daa08dd (Launch options: SAVAGEWIND_UPDATE_CHANNEL is Savage Wind's own (internal))
-=======
 const int LF_TABLE_N = 610;
->>>>>>> 5f94093 (test: add climbing speed helper and synthetic C test)
